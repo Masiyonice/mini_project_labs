@@ -151,6 +151,35 @@ mini_project_labs/
 └── docs/                    # ADRs, diagrams, lab notes
 ```
 
+### Branching: documents and code are kept apart
+
+Both branches start from `main`. **`dev/doc` is never merged into `main`**: it is the planning notebook. Documents are never copied into `dev/code` either.
+
+| Branch | Holds | Examples |
+|---|---|---|
+| `dev/doc` | Planning and documentation only | `MASTER_PLAN.md`, `LEARNING_LOG.md`, `TASK_FOR_PLAN.md`, `templates/`, `labs/*/README.md`, `docs/` |
+| `dev/code` | Source and infrastructure code only | `pom.xml`, `common/`, `services/`, `infra/` (compose files, `.env.example`, Dockerfiles) |
+| `main` | Stable code (from `dev/code`) | — |
+
+#### Two folders, one repository (git worktree)
+```
+D:\My labs\mini_project_labs        → branch dev/code   (type code here)
+D:\My labs\mini_project_labs_docs   → branch dev/doc    (read and write docs here)
+```
+Created once with:
+```
+git switch dev/code
+git worktree add ..\mini_project_labs_docs dev/doc
+```
+The docs folder always shows the latest `dev/doc`, so there is nothing to copy and nothing to keep in sync. Open it next to the code folder as a reference.
+
+#### Rules
+- Docs are committed and pushed **from the `_docs` folder** (branch `dev/doc`). Code is committed and pushed **from the main folder** (branch `dev/code`).
+- Never edit or commit a document on `dev/code`, and never commit code on `dev/doc`.
+- Never run `git switch` between the two branches in either folder; each folder stays on its own branch.
+- Never commit `.env` or any secret on either branch.
+- When a lab is finished: code goes to `dev/code` (tag `lab-XX-done` there), and the lab README and learning log update go to `dev/doc`.
+
 ---
 
 ## 5. Roadmap (15 labs)
