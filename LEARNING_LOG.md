@@ -36,10 +36,9 @@ Short entry after every lab. Be honest — future-you will thank you.
   - YAML indentation off by one → `docker compose config --quiet` caught it; fixed by rewriting with a heredoc.
 - Still fuzzy: (fill in)
 
-#### Resume point (where I stopped, 2026-12-02)
-- Part A (Windows): done except IntelliJ *Project SDK = 21* (check it).
-- VM `~/labs/infra/` has: `.env` (600, names verified), `compose.yml` (validated OK), `postgres/init/01-databases.sql`.
-- **Not yet verified:** the last line of `01-databases.sql` must be `CREATE DATABASE keycloak_db;` (typo `keycloack_db` was being fixed with `sed`).
-- **Not started yet:** `docker compose up -d` (the database has never been started, so the init SQL has not run).
-- Next steps: verify SQL file → `docker compose up -d` → `docker compose ps` (healthy) → list the 5 databases → persistence test → SSH tunnel from Windows → repo skeleton → Lab 00 test (section 7b).
+#### Resume point (updated 2026-12-07)
+- ✅ Done: Part A (Windows; check IntelliJ *Project SDK = 21*), VM inventory/hardening/Docker, Part E (`lab-postgres` healthy on `127.0.0.1:5433`, 5 databases created, `keycloak_db` typo fixed before first start), persistence test passed (data survives `down`/`up`), Part F (SSH tunnel + DB client works).
+- ⬜ Remaining: Part G (repo skeleton on `dev/code`: folders, `.gitignore`, `infra/compose.yml`, `.env.example`), Lab 00 test (section 7b), tag `lab-00-done`.
+- Learned also: `docker compose exec` needs the compose folder, `docker exec <container>` works anywhere; `-U` = user; git worktree keeps `dev/doc` and `dev/code` in two folders.
 - VPN needed for the VM.
+- Branches: docs only on `dev/doc` (folder `mini_project_labs_docs`), code only on `dev/code` (folder `mini_project_labs`); `dev/doc` never merges to `main`.
