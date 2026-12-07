@@ -1,0 +1,5 @@
+CREATE DATABASE catalog_db;
+CREATE DATABASE order_db;
+CREATE DATABASE inventory_db;
+CREATE DATABASE audit_db;
+CREATE DATABASE keycloak_db;
