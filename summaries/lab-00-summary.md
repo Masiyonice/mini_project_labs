@@ -31,6 +31,21 @@ SSH tunnel (encrypted) ──────▶ sshd on VM
 - **Linux permissions:** r=4, w=2, x=1, for owner / group / others. `600` = owner rw only, `644` = rw / r / r, `400` = owner read only.
 - **Git:** `dev/doc` never merges to `main`; `git worktree` gives two folders for two branches; `.gitignore` entry `.env` ignores `.env` but not `.env.example`.
 
+### Compose file explained line by line (`infra/compose.yml`)
+- `name: veronica-labs` — project name; prefixes created resources (volume becomes `veronica-labs_lab_pgdata`).
+- `image: postgres:17` — full name is `docker.io/library/postgres:17` (registry / namespace / repository : tag). Pinned tag, not `latest`.
+- `container_name: lab-postgres` — name of this running container; unique per Docker host (not the image name).
+- `restart: unless-stopped` — restart after crash/reboot unless stopped by hand.
+- `environment:` — `POSTGRES_USER`/`POSTGRES_PASSWORD` filled from `.env` (`${...}`, substituted by Compose on the host).
+- `ports: "127.0.0.1:5433:5432"` — `host_ip:host_port:container_port`; loopback only.
+- `volumes:` inside the service ("what to mount here"):
+  - `lab_pgdata:/var/lib/postgresql/data` — **named volume**, Docker-managed, holds the database files (survives `down`).
+  - `./postgres/init:/docker-entrypoint-initdb.d:ro` — **bind mount** of a real folder next to `compose.yml`; `*.sql` inside run only on first start with an empty data dir; `:ro` = read-only.
+- `healthcheck:` — Docker runs `pg_isready -U ${POSTGRES_USER}` inside the container (`CMD-SHELL`); exit 0 = healthy. `interval: 5s` (every 5 s), `timeout: 3s` (one check max), `retries: 10` (10 failures in a row → `unhealthy`). Status goes `starting` → `healthy`/`unhealthy`; later labs wait with `depends_on: condition: service_healthy`.
+- top-level `volumes: lab_pgdata:` — declares the named volume (empty value = defaults). It is a *different level* from the service's `volumes:`; indentation tells them apart, and the name must match exactly in both places (a typo creates a new empty volume).
+- Image name resolution: `postgres:17` → registry `docker.io`, namespace `library`, tag `17`. Pulled once, then cached on the VM.
+- Docs: https://docs.docker.com/reference/compose-file/ · https://compose-spec.io · https://hub.docker.com/_/postgres
+
 ## 4. Commands worth remembering
 | Command | What it does |
 |---|---|
@@ -39,6 +54,8 @@ SSH tunnel (encrypted) ──────▶ sshd on VM
 | `docker compose config --quiet` | validate the compose file |
 | `docker compose exec postgres psql -U veronica -c '\l'` | list databases (`-U` = user) |
 | `docker exec <container> ...` | works from any folder |
+| `docker compose exec postgres psql -U veronica -d catalog_db -c 'SELECT now();'` | run one SQL query on the VM |
+| `docker compose exec postgres psql -U veronica -d catalog_db` | interactive SQL session (`\dt` tables, `\c db` switch, `\q` quit) |
 | `chmod 600 .env` | owner-only read/write |
 | `ss -tlnH \| grep 5433` | is anything listening on 5433? (`-t` tcp, `-l` listening, `-n` numeric, `-H` no header; `\|` pipes output into `grep`, which keeps matching lines) |
 | `Test-NetConnection localhost -Port 5433` | laptop-side check that the tunnel works (PowerShell) |
@@ -46,6 +63,8 @@ SSH tunnel (encrypted) ──────▶ sshd on VM
 | `ssh -N -L 5433:127.0.0.1:5433 veronica` | open the tunnel |
 | `sed -i 's/old/new/' file` | in-place text replacement |
 | `cut -d= -f1 .env` | show field 1 split by `=` (delimiter must be one character) |
+
+More commands (Linux + PowerShell side by side): see [cheatsheet-linux-powershell.md](cheatsheet-linux-powershell.md).
 
 ## 5. Mistakes made and how they were fixed
 | Symptom | Cause | Fix |
