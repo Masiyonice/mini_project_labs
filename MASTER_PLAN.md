@@ -24,6 +24,29 @@ Three parts, ~30–45 min. Mentor grades it.
 
 If you miss the pass mark: no penalty. We go back over the weak topic, you retry the missed items with new questions. The goal is to be sure it stuck, not to judge you.
 Questions live in each lab file under "Lab test". Mentor may add extra ones based on where you struggled.
+**Before grading, the mentor states what a complete answer must contain** (answer checklist), so nobody is graded on details they were never asked for.
+
+### Summary after every lab
+After a lab passes its test, we write `summaries/lab-XX-summary.md` (from `templates/LAB_SUMMARY_TEMPLATE.md`): what we built, key concepts, commands, mistakes made, and "must remember" facts. These summaries are the **study material for the checkpoint exam**.
+
+### Checkpoint exam (every 3 labs)
+A cumulative exam that covers the last three labs together. It is a gate: **the next lab does not start until it is passed.**
+
+| Checkpoint | After lab | Covers | Tag |
+|---|---|---|---|
+| CP1 | 02 | Labs 00, 01, 02 | `checkpoint-1` |
+| CP2 | 05 | Labs 03, 04, 05 | `checkpoint-2` |
+| CP3 | 08 | Labs 06, 07, 08 | `checkpoint-3` |
+| CP4 | 11 | Labs 09, 10, 11 | `checkpoint-4` |
+| CP5 | 14 | Labs 12, 13, 14 | `checkpoint-5` |
+
+Format (~60–90 min):
+1. **Written (10 questions, closed book):** concepts across the three labs, at least 3 questions per lab, plus at least 2 that connect labs ("how does X from Lab A affect Y from Lab B?"). Pass = 8/10 or better.
+2. **Integrated break-fix (1 task):** a symptom whose cause crosses lab boundaries (for example, a request fails somewhere between laptop, tunnel, VM, container, and database). You trace it hop by hop.
+3. **Rebuild from memory (1 task):** recreate one small piece from the three labs without looking at the lab files.
+4. **Explain the whole system:** draw/describe the architecture built so far and walk one request through it.
+
+Study material is the three lab summaries. Missed pass mark → review the weak topic and retake with new questions, same as the lab test. Result is recorded in `LEARNING_LOG.md`.
 5. **VM access**: I will **always ask before I run `ssh veronica`** so you can switch the VPN first. I never touch the VM without your yes.
 6. **Pace**: estimates below assume ~6 h/week. Total ≈ 4–5 months. Speed up or slow down freely.
 
@@ -300,7 +323,8 @@ Rules we will follow: authenticate at the edge **and** in each service; authoriz
 - [ ] Config via env vars; no secrets committed
 - [ ] You can explain the lab in 2 minutes without notes (use the "Explain it" section)
 - [ ] **Lab test passed** (written ≥ 4/5, both practical tasks, explain-it)
-- [ ] `LEARNING_LOG.md` updated; git tag `lab-XX-done`
+- [ ] `LEARNING_LOG.md` updated; `summaries/lab-XX-summary.md` written; git tag `lab-XX-done`
+- [ ] After labs 02, 05, 08, 11, 14: **checkpoint exam passed** (see section 0) and tag `checkpoint-N` created
 
 ---
 
